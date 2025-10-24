@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Terminal | v1.0 Interface</title>
+    <!-- Load Google Font: Share Tech Mono & Orbitron -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <!-- 
+      This is a single-file application. All CSS is inline.
+      It's themed to match your original portfolio's fuchsia/purple style.
+    -->
+    <style>
+        :root {
+            --theme-fuchsia: #00ff2a; /* fuchsia-500 */
+            --theme-fuchsia-dark: #0dff00; /* fuchsia-600 */
+            --theme-fuchsia-light: #f0abfc; /* fuchsia-300 */
+            --background-dark: #0f172a; /* slate-900 */
+            --text-color: #e2e8f0; /* slate-200 */
+            --text-gray: #94a3b8; /* slate-400 */
+        }
+        
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background-color: var(--background-dark);
+            color: var(--text-color);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Main Terminal Window --- */
+        #terminal-window {
+            width: 100%;
+            height: 100%;
+            max-width: 1000px;
+            max-height: 800px;
+            background-color: rgba(15, 23, 42, 0.7); /* slate-900 70% */
+            border: 2px solid var(--theme-fuchsia-dark);
+            box-shadow: 0 0 30px rgba(217, 70, 239, 0.3), inset 0 0 20px rgba(217, 70, 239, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        /* --- Terminal Header --- */
+        .terminal-header {
+            background: rgba(217, 70, 239, 0.1);
+            border-bottom: 2px solid var(--theme-fuchsia-dark);
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--theme-fuchsia);
+            text-shadow: 0 0 5px var(--theme-fuchsia);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+        }
+
+        .header-title::before {
+            content: '[S_] ';
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .header-controls span {
+            width: 12px;
+            height: 12px;
+            border: 1px solid var(--theme-fuchsia);
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+        .header-controls span:nth-child(1) { background-color: #ef4444; } /* red-500 */
+        .header-controls span:nth-child(2) { background-color: #f59e0b; } /* yellow-500 */
+        .header-controls span:nth-child(3) { background-color: #22c55e; } /* green-500 */
+
+
+        /* --- Terminal Output Area --- */
+        #terminal-output {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            font-size: 1.1em;
+            line-height: 1.5;
+            /* Hide scrollbar, but still allow scrolling */
+            -ms-overflow-style: none; /* IE and Edge */
+            scrollbar-width: none; /* Firefox */
+        }
+        
+        #terminal-output::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+
+        #terminal-output > div {
+            margin-bottom: 5px;
+            white-space: pre-wrap; /* Allow wrapping */
+            word-break: break-all;
+        }
+
+        /* --- Command Input Line --- */
+        .command-line {
+            display: flex;
+            padding: 0 15px 15px 15px;
+        }
+
+        .prompt {
+            color: var(--theme-fuchsia);
+            text-shadow: 0 0 5px var(--theme-fuchsia);
+            margin-right: 10px;
+            white-space: nowrap;
+        }
+
+        #command-input {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.1em;
+            outline: none;
+        }
+
+        /* --- Text Colors --- */
+        .text-fuchsia { color: var(--theme-fuchsia); text-shadow: 0 0 5px var(--theme-fuchsia); }
+        .text-fuchsia-light { color: var(--theme-fuchsia-light); }
+        .text-red { color: #ef4444; text-shadow: 0 0 5px #ef4444; }
+        .text-yellow { color: #facc15; } /* yellow-400 */
+        .text-gray { color: var(--text-gray); }
+
+        /* --- Blinking Cursor --- */
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 1.2em;
+            background-color: var(--text-color);
+            margin-left: 5px;
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+        }
+        
+        @keyframes blink {
+            50% { background-color: transparent; }
+        }
+        
+        /* Links */
+        a, a:visited {
+            color: var(--theme-fuchsia-light);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        a:hover {
+            color: var(--theme-fuchsia);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            #terminal-window {
+                max-height: none;
+                height: 100vh;
+                border: none;
+                border-radius: 0;
+            }
+            body {
+                padding: 0;
+            }
+            #terminal-output {
+                font-size: 0.9em;
+            }
+            #command-input {
+                font-size: 0.9em;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 
+      =================================
+      MAIN TERMINAL
+      =================================
+    -->
+    <div id="terminal-window">
+        <!-- Header -->
+        <div class="terminal-header">
+            <div class="header-title">Terminal - PORTFOLIO INTERFACE</div>
+            <div class="header-controls">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+
+        <!-- Output -->
+        <div id="terminal-output">
+            <!-- Content will be injected by JS -->
+        </div>
+
+        <!-- Input -->
+        <div class="command-line">
+            <span class="prompt" id="prompt-user">guest@sanyam-os:~$</span>
+            <input type="text" id="command-input" autocomplete="off" autofocus />
+            <span class="cursor" id="main-cursor"></span>
+        </div>
+    </div>
+
+    <!-- 
+      =================================
+      JAVASCRIPT
+      =================================
+    -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Element References ---
+            const output = document.getElementById('terminal-output');
+            const input = document.getElementById('command-input');
+            const mainCursor = document.getElementById('main-cursor');
+
+            let commandHistory = [];
+            let historyIndex = -1;
+            let isTyping = false; // Prevents multiple commands
+
+            // --- Database of Commands (from your portfolio) ---
+            const commands = {
+                'help': {
+                    description: 'Lists all available commands.',
+                    output: `
+<span class="text-fuchsia"> Command List</span>
+----------------------------------
+<span class="text-yellow">help</span>         - Shows this help manual.
+<span class="text-yellow">whoami</span>       - Displays user profile.
+<span class="text-yellow">skills</span>       - Lists tech arsenal.
+<span class="text-yellow">projects</span>     - Shows completed missions.
+<span class="text-yellow">contact</span>      - Displays communication links.
+<span class="text-yellow">social</span>       - Lists social media links.
+<span class="text-yellow">clear</span>        - Clears the terminal screen.
+<span class="text-yellow">exit</span>         - Closes the terminal (reloads page).
+`
+                },
+                'whoami': {
+                    description: 'Displays user profile.',
+                    output: `
+<span class="text-fuchsia">Retrieving USER_PROFILE: SANYAM CHAVAN</span>
+------------------------------------------------
+<span class="text-yellow">> STATUS:</span>       First Year B.Tech, Mechatronics
+<span class="text-yellow">> OBJECTIVE:</span>    To build, create, and innovate.
+<span class="text-yellow">> ROLES:</span>        Web Developer, App Developer,
+                Video Editor, Digital Creator
+<span class="text-yellow">> LOG:</span>          Passionate developer and creator with a drive
+                for turning complex problems into elegant,
+                functional solutions.
+<span class="text-yellow">> NEXT_MISSION:</span> Eagerly seeking new challenges and
+                opportunities to learn and grow.
+`
+                },
+                'skills': {
+                    description: 'Lists tech arsenal.',
+                    output: `
+<span class="text-fuchsia">Querying TECH_ARSENAL...</span>
+------------------------------------------------
+<span class="text-yellow">// LANGUAGES & FRAMEWORKS</span>
+[ Python, C, Java, JavaScript, React, Tailwind CSS ]
+
+<span class="text-yellow">// SOFTWARE & TOOLS</span>
+[ After Effects, Premiere Pro, DaVinci, Photoshop,
+  Digital marketing, SEO ]
+`
+                },
+                'projects': {
+                    description: 'Shows completed missions.',
+                    output: `
+<span class="text-fuchsia">Loading COMPLETED_MISSIONS...</span>
+------------------------------------------------
+<span class="text-yellow">1. [Living Diary App]</span>
+   <span class="text-gray">Description:</span> A personal journaling application to capture
+                daily thoughts and memories.
+   <span class="text-gray">Tags:</span>        [App Dev]
+
+<span class="text-yellow">2. [Anya AI Assistant]</span>
+   <span class="text-gray">Description:</span> A smart, voice-activated AI assistant to
+                perform tasks and automate routines.
+   <span class="text-gray">Tags:</span>        [AI/ML, Python]
+
+<span class="text-yellow">3. [College Filter Tool]</span>
+   <span class="text-gray">Description:</span> A web utility to help students filter colleges
+                based on various criteria.
+   <span class="text-gray">Tags:</span>        [Web Dev, React]
+
+<span class="text-gray">View all source code at:</span> <a href="https://github.com/efx-143" target="_blank">github.com/efx-143</a>
+`
+                },
+                'contact': {
+                    description: 'Displays communication links.',
+                    output: `
+<span class="text-fuchsia">Opening secure communication channel...</span>
+-----------------------------------------
+<span class="text-gray">Have a mission, idea, or just want to connect?
+Transmit a message.</span>
+
+<span class="text-yellow">EMAIL:</span>  <a href="mailto:sanyamchavan134@gmail.com" target="_blank">sanyamchavan134@gmail.com</a>
+`
+                },
+                'social': {
+                    description: 'Lists social media links.',
+                    output: `
+<span class="text-fuchsia">Querying social links...</span>
+-----------------------------------------
+<span class="text-yellow">GITHUB:</span>     <a href="https://github.com/efx-143" target="_blank">github.com/efx-143</a>
+<span class="text-yellow">LINKEDIN:</span>   <a href="https://www.linkedin.com/in/sanyam-chavan-b3499b368/" target="_blank">linkedin.com/in/sanyam-chavan...</a>
+<span class="text-yellow">INSTAGRAM:</span>  <a href="https://www.instagram.com/efx_.69/" target="_blank">instagram.com/efx_.69</a>
+`
+                },
+                'clear': {
+                    description: 'Clears the terminal screen.',
+                    output: '' // Handled by function
+                },
+                'exit': {
+                    description: 'Closes the terminal.',
+                    output: 'Shutting down session... Goodbye.'
+                }
+            };
+            
+            // --- Utility Functions ---
+            
+            // Appends a line to the output, scrolls to bottom
+            function appendOutput(html) {
+                output.innerHTML += `<div>${html}</div>`;
+                output.scrollTop = output.scrollHeight;
+            }
+
+            // Types text out, char by char
+            function typeText(element, text, speed = 10, callback = null) {
+                isTyping = true;
+                let i = 0;
+                function typeChar() {
+                    if (i < text.length) {
+                        element.innerHTML += text.charAt(i);
+                        i++;
+                        output.scrollTop = output.scrollHeight; // Scroll as it types
+                        setTimeout(typeChar, speed);
+                    } else {
+                        isTyping = false;
+                        if (callback) callback();
+                    }
+                }
+                typeChar();
+            }
+
+            // --- Core Logic ---
+
+            // 1. Start Main Terminal
+            function startTerminal() {
+                input.focus();
+                
+                // Welcome message
+                const welcome = `
+<span class="text-fuchsia"> [v1.0] - BOOT COMPLETE.</span>
+------------------------------------------------------
+<span class="text-gray">Welcome, guest. All systems operational.
+Type '<span class="text-yellow">help</span>' for a list of available commands.</span>
+`;
+                appendOutput(welcome);
+            }
+
+            // 2. Handle Command Input
+            input.addEventListener('keydown', (e) => {
+                if (isTyping) return; // Don't accept input while typing
+
+                if (e.key === 'Enter') {
+                    const cmd = input.value.trim().toLowerCase();
+                    if (cmd === '') return;
+
+                    // Add to output
+                    appendOutput(`<span class="prompt">${document.getElementById('prompt-user').textContent}</span>${cmd}`);
+                    
+                    // Add to history
+                    if (cmd !== commandHistory[0]) {
+                        commandHistory.unshift(cmd);
+                    }
+                    historyIndex = -1; // Reset history index
+
+                    // Process command
+                    processCommand(cmd);
+
+                    // Clear input
+                    input.value = '';
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault(); // Prevent cursor moving to start
+                    if (commandHistory.length > 0) {
+                        historyIndex = Math.min(historyIndex + 1, commandHistory.length - 1);
+                        input.value = commandHistory[historyIndex];
+                    }
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault(); // Prevent cursor moving to end
+                    if (historyIndex > 0) {
+                        historyIndex--;
+                        input.value = commandHistory[historyIndex];
+                    } else {
+                        historyIndex = -1;
+                        input.value = '';
+                    }
+                }
+            });
+
+            // 3. Process the Command
+            function processCommand(cmd) {
+                if (cmd === 'clear') {
+                    output.innerHTML = '';
+                    return;
+                }
+
+                const command = commands[cmd];
+
+                if (command) {
+                    appendOutput(command.output);
+                    if (cmd === 'exit') {
+                        isTyping = true; // Lock terminal
+                        input.disabled = true;
+                        mainCursor.style.display = 'none';
+                        setTimeout(() => location.reload(), 1500); // "Restart"
+                    }
+                } else {
+                    appendOutput(`<span class="text-red">COMMAND NOT RECOGNIZED: "${cmd}"</span>
+<span class="text-gray">Type '<span class="text-yellow">help</span>' for a list of valid commands.</span>`);
+                }
+            }
+
+            // --- Auto-focus on input ---
+            document.body.addEventListener('click', () => {
+                input.focus();
+            });
+
+            // --- START ---
+            startTerminal();
+        });
+    </script>
+</body>
+</html>
